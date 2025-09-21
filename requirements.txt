@@ -1,0 +1,8 @@
+PyQt5
+openai
+speechrecognition
+pyttsx3
+pyaudio
+requests
+websocket-client
+VTubeBridge
