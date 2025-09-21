@@ -6,3 +6,4 @@ pyaudio
 requests
 websocket-client
 VTubeBridge
+python-dotenv

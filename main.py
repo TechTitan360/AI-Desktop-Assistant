@@ -1,6 +1,39 @@
 import tkinter as tk
 from tkinter import scrolledtext
 from ai.ai_client import LLM
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Initialize AI client
+def initialize_ai():
+    """Initialize the AI client with API key and model from environment"""
+    api_key = os.getenv("NVIDIA_API_KEY")
+    model_name = os.getenv("MODEL_NAME", "nvidia/llama-3.1-nemotron-ultra-253b-v1")
+    
+    if not api_key:
+        return None
+    try:
+        return LLM(api_key=api_key, model=model_name)
+    except Exception as e:
+        print(f"Failed to initialize AI client: {e}")
+        return None
+
+# Global AI client
+ai_client = initialize_ai()
+
+def chat_with_ai(user_input):
+    """Send user input to AI and get response"""
+    if not ai_client:
+        return "⚠️ AI client not initialized. Please set your NVIDIA_API_KEY environment variable."
+    
+    try:
+        response = ai_client.chat(user_input)
+        return response
+    except Exception as e:
+        return f"❌ Error getting AI response: {e}"
 
 def send_message():
     user_input = entry.get()

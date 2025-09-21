@@ -35,16 +35,24 @@ A modern anime-themed desktop AI assistant powered by NVIDIA's LLaMA models, fea
    ```
 
 3. **Configure environment variables**
-   Create a `.env` file or set environment variables:
+   ```bash
+   # Copy the example environment file
+   cp .env.example .env
+   ```
+   
+   Then edit `.env` and add your actual API key:
    ```bash
    # Required
-   NVIDIA_API_KEY=your_nvidia_api_key_here
+   NVIDIA_API_KEY=your_actual_nvidia_api_key_here
    
-   # Optional
+   # Optional (defaults provided)
+   MODEL_NAME=nvidia/llama-3.1-nemotron-ultra-253b-v1
    OLLAMA_MODEL=llama3
    VTS_WS_URL=ws://127.0.0.1:8001
    MAX_HISTORY=4
    ```
+   
+   **⚠️ Important**: Never commit your `.env` file to version control!
 
 4. **Set up Live2D (Optional)**
    - Install VTube Studio
