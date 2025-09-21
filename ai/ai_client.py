@@ -23,7 +23,7 @@ class LLM:
                 completion = self.client.chat.completions.create(
                     model=self.model,
                     messages=[
-                        {"role": "system", "content": "You are a helpful anime assistant."},
+                        {"role": "system", "content": "You are a helpful anime assistant. Respond in natural English with a friendly, cute anime girl personality. Use spoken language that sounds natural when read aloud. Instead of writing *giggles* or *blushes*, just speak naturally with expressions like 'hehe', 'ehh?', 'wow!', 'kyaa!'. Avoid using asterisk actions. Keep responses conversational, enthusiastic, and speech-friendly."},
                         {"role": "user", "content": prompt}
                     ],
                     temperature=0.6,

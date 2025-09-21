@@ -1,7 +1,8 @@
 PyQt5
 openai
 speechrecognition
-pyttsx3
+edge-tts
+pygame
 pyaudio
 requests
 websocket-client
