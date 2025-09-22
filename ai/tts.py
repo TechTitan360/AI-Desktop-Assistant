@@ -51,8 +51,8 @@ class TextToSpeech:
             r'\*gasps?\*': 'ah!',
             r'\*squeals?\*': 'kyaa!',
             r'\*screams?\*': 'kyaa!',
-            r'\*yawns?\*': 'yawn',
-            r'\*sniffles?\*': 'sniff',
+            r'\*yawns?\*': '',  # Remove, don't pronounce
+            r'\*sniffles?\*': '',  # Remove
             r'\*blushes?\*': '',
             r'\*smiles?\*': '',
             r'\*grins?\*': '',
@@ -66,16 +66,26 @@ class TextToSpeech:
             r'\*claps\*': 'yay!',
             r'\*cheers?\*': 'hooray!',
             r'\*celebrates?\*': 'yay!',
-            r'\*dances?\*': 'lalala!',
-            r'\*cries?\*': 'huhu',
-            r'\*sobs?\*': 'waaah',
-            r'\*whimpers?\*': 'hmm',
+            r'\*dances?\*': '',  # Remove, too dramatic
+            r'\*cries?\*': '',   # Remove, let emotion show through voice
+            r'\*sobs?\*': '',    # Remove
+            r'\*whimpers?\*': '', # Remove
             r'\*whispers?\*': '',
             r'\*shouts?\*': '',
             r'\*mumbles?\*': '',
+            # Remove emotional expressions that shouldn't be spoken
+            r'\*happy\*': '',
+            r'\*sad\*': '',
+            r'\*excited\*': '',
+            r'\*nervous\*': '',
+            r'\*embarrassed\*': '',
+            r'\*confused\*': '',
+            r'\*surprised\*': '',
+            r'\*angry\*': '',
+            r'\*disappointed\*': '',
         }
         
-        # Convert anime expressions to proper pronunciation
+        # Convert anime expressions to natural pronunciation (less dramatic)
         anime_expressions = {
             r'\buhh+\b': 'uh',
             r'\behh+\b': 'eh',
@@ -84,15 +94,15 @@ class TextToSpeech:
             r'\bhmm+\b': 'hmm',
             r'\bumm+\b': 'um',
             r'\berr+\b': 'er',
-            r'\bkyaa+\b': 'kyah!',
-            r'\bnyaa+\b': 'nyah!',
-            r'\buwaa+\b': 'uwah!',
+            r'\bkyaa+\b': 'kyah',     # Less dramatic
+            r'\bnyaa+\b': 'nya',      # Simplified
+            r'\buwaa+\b': 'uwah',     # Less dramatic
             r'\baww+\b': 'aww',
-            r'\boww+\b': 'ow!',
-            r'\bwow+\b': 'wow!',
-            r'\byay+\b': 'yay!',
+            r'\boww+\b': 'ow',
+            r'\bwow+\b': 'wow',
+            r'\byay+\b': 'yay',
             r'\bhehe+\b': 'hehe',
-            r'\bahaha+\b': 'ahaha',
+            r'\bahaha+\b': 'haha',    # Less repetitive
             r'\bfufu+\b': 'fufu',
             r'\bdesu\b': 'desu',
             r'\bne\b': 'neh',
@@ -132,6 +142,27 @@ class TextToSpeech:
         # Clean up multiple spaces and punctuation
         processed_text = re.sub(r'\s+', ' ', processed_text)  # Multiple spaces to single
         processed_text = re.sub(r'\s*\*[^*]*\*\s*', ' ', processed_text)  # Remove remaining *actions*
+        
+        # Reduce over-pronunciation by normalizing excessive punctuation
+        processed_text = re.sub(r'!{2,}', '!', processed_text)  # Multiple ! to single
+        processed_text = re.sub(r'\?{2,}', '?', processed_text)  # Multiple ? to single
+        processed_text = re.sub(r'\.{3,}', '...', processed_text)  # Multiple . to ellipsis
+        
+        # Remove emotion words that might be spelled out
+        emotion_words = [
+            r'\bhappy\b', r'\bsad\b', r'\bexcited\b', r'\bnervous\b',
+            r'\bembarrassed\b', r'\bconfused\b', r'\bsurprised\b',
+            r'\bangry\b', r'\bdisappointed\b', r'\bworried\b',
+            r'\bannoyed\b', r'\bfrustrated\b', r'\brelieved\b'
+        ]
+        
+        for emotion_pattern in emotion_words:
+            # Only remove if it's at the end of sentence or followed by punctuation
+            processed_text = re.sub(emotion_pattern + r'(?=\s*[.!?]|$)', '', processed_text, flags=re.IGNORECASE)
+        
+        # Reduce dramatic capitalizations
+        processed_text = re.sub(r'\b[A-Z]{3,}\b', lambda m: m.group().capitalize(), processed_text)
+        
         processed_text = processed_text.strip()
         
         # Ensure the text ends with proper punctuation for natural speech rhythm

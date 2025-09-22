@@ -128,7 +128,8 @@ class AnimeVoiceAssistant:
     
     def _detect_emotion_from_text(self, text: str) -> str:
         """
-        Simple emotion detection based on text content.
+        Subtle emotion detection based on text content.
+        Only detects strong emotional indicators to avoid over-animation.
         
         Args:
             text: Text to analyze
@@ -138,23 +139,23 @@ class AnimeVoiceAssistant:
         """
         text_lower = text.lower()
         
-        # Positive indicators
-        if any(word in text_lower for word in ['great', 'awesome', 'excellent', 'wonderful', 'happy', 'good', '!', '😊', '😄']):
+        # Only detect strong positive emotions
+        if any(word in text_lower for word in ['amazing', 'fantastic', 'incredible', 'awesome', 'wonderful', 'yay', 'hooray']):
             return "happy"
         
-        # Question/thinking indicators  
-        elif any(word in text_lower for word in ['?', 'think', 'maybe', 'perhaps', 'consider', 'hmm']):
+        # Only detect clear thinking/questioning
+        elif text_lower.count('?') >= 2 or any(word in text_lower for word in ['hmm', 'let me think', 'consider', 'analyze']):
             return "thinking"
         
-        # Surprise indicators
-        elif any(word in text_lower for word in ['wow', 'amazing', 'incredible', 'unbelievable', '!!']):
+        # Only detect strong surprise
+        elif any(word in text_lower for word in ['wow!', 'kyaa', 'incredible!', 'unbelievable!']) or text_lower.count('!') >= 2:
             return "surprised"
         
-        # Sad/negative indicators
-        elif any(word in text_lower for word in ['sorry', 'sad', 'unfortunately', 'problem', 'error', 'issue']):
+        # Only detect clear sadness/problems
+        elif any(word in text_lower for word in ['error', 'failed', 'problem', 'unfortunately', 'sorry about']):
             return "sad"
         
-        # Default to neutral
+        # Default to neutral for most responses (more natural)
         else:
             return "neutral"
     

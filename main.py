@@ -5,6 +5,7 @@ from ai.voice import get_voice_assistant
 import os
 from dotenv import load_dotenv
 import threading
+import webbrowser
 
 # Load environment variables from .env file
 load_dotenv()
@@ -31,45 +32,46 @@ def chat_with_ai(user_input):
     """Send user input to AI and get response"""
     if not ai_client:
         return "⚠️ AI client not initialized. Please set your NVIDIA_API_KEY environment variable."
-    
     try:
         response = ai_client.chat(user_input)
         return response
     except Exception as e:
         return f"❌ Error getting AI response: {e}"
 
+def update_status(message):
+    """Update the status message in the character viewport"""
+    instructions_label.config(text=message)
+
 def send_message():
-    """Handle sending text message"""
-    user_input = entry.get()
-    if not user_input.strip():
+    """Send message and get AI response with voice-only output"""
+    user_input = entry.get().strip()
+    if not user_input:
         return
     
-    # Display user message
-    chat_box.insert(tk.END, f"👤 You: {user_input}\n")
+    # Clear input and disable controls during processing
     entry.delete(0, tk.END)
-    chat_box.see(tk.END)
-    
-    # Disable input while processing
     entry.config(state='disabled')
     send_btn.config(state='disabled')
     voice_btn.config(state='disabled')
     
+    # Update status
+    update_status("🤖 AI is thinking...")
+    
     def process_ai_response():
-        """Process AI response in background thread"""
+        """Process AI response in background thread - Voice only, no text display"""
         try:
             # Get AI response
             ai_response = chat_with_ai(user_input)
             
-            # Display AI response
-            chat_box.insert(tk.END, f"🤖 AI: {ai_response}\n\n")
-            chat_box.see(tk.END)
-            
-            # Speak response with emotion and Live2D sync
+            # Speak response with emotion and Live2D sync (no text display)
+            update_status("🎭 Character is speaking...")
             voice_assistant.respond_with_ai_emotion(user_input, ai_response, block=False)
             
+            # Update status after speaking starts
+            threading.Timer(1.0, lambda: update_status("🎤 Ready for voice input...")).start()
+            
         except Exception as e:
-            chat_box.insert(tk.END, f"❌ Error: {e}\n\n")
-            chat_box.see(tk.END)
+            update_status(f"❌ Error: {e}")
         finally:
             # Re-enable input
             entry.config(state='normal')
@@ -80,8 +82,9 @@ def send_message():
     threading.Thread(target=process_ai_response, daemon=True).start()
 
 def voice_input():
-    """Handle voice input"""
+    """Handle voice input with status updates"""
     voice_btn.config(state='disabled', text="🎤 Listening...")
+    update_status("🎤 Listening for your voice...")
     
     def process_voice():
         """Process voice input in background thread"""
@@ -90,19 +93,18 @@ def voice_input():
             voice_text = voice_assistant.listen_for_voice_command(timeout=8)
             
             if voice_text:
-                # Display voice input
+                # Display voice input in entry field
                 entry.delete(0, tk.END)
                 entry.insert(0, voice_text)
+                update_status(f"🎤 Heard: {voice_text}")
                 
                 # Automatically send the message
                 send_message()
             else:
-                chat_box.insert(tk.END, "🎤 No voice input detected.\n")
-                chat_box.see(tk.END)
+                update_status("🎤 No voice detected. Try again...")
                 
         except Exception as e:
-            chat_box.insert(tk.END, f"🎤 Voice error: {e}\n")
-            chat_box.see(tk.END)
+            update_status(f"🎤 Voice error: {e}")
         finally:
             voice_btn.config(state='normal', text="🎤 Voice")
     
@@ -186,27 +188,103 @@ title_label = tk.Label(title_frame, text="🎭 Anime AI Assistant with Live2D",
                       font=("Arial", 16, "bold"), fg="white", bg="#4a90e2")
 title_label.pack(expand=True)
 
-# Chat display frame
-chat_frame = tk.Frame(root, bg="#f0f8ff")
-chat_frame.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+# Chat display frame - Replace with Live2D Character Viewport
+character_frame = tk.Frame(root, bg="#000000", relief=tk.SUNKEN, bd=2)
+character_frame.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
 
-chat_box = scrolledtext.ScrolledText(chat_frame, wrap=tk.WORD, state='normal',
-                                   font=("Arial", 10), bg="white", fg="#333")
-chat_box.pack(fill=tk.BOTH, expand=True)
+# Live2D Character Viewport
+character_viewport = tk.Frame(character_frame, bg="#000000", height=400)
+character_viewport.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
 
-# Add welcome message
-welcome_msg = """🎭 Welcome to your Anime AI Assistant!
+# Character status and instructions
+status_frame = tk.Frame(character_viewport, bg="#1a1a1a")
+status_frame.pack(fill=tk.X, pady=(0,5))
 
-Features:
-• 🧠 AI Chat with NVIDIA LLaMA (responds in English)
-• 🎤 Voice Input (click Voice button)
-• 🔊 English Speech with Japanese Accent (kawaii!)
-• 🎭 Live2D Character Animation (if VTube Studio connected)
+# VTube Studio instructions
+instructions_label = tk.Label(status_frame, 
+                            text="🎭 Your Live2D Character appears here when VTube Studio is connected", 
+                            font=("Arial", 10), fg="#ffffff", bg="#1a1a1a")
+instructions_label.pack(pady=5)
 
-Type a message or use voice input to chat with your anime assistant!
-She speaks English with a cute Japanese accent! ✨
-"""
-chat_box.insert(tk.END, welcome_msg)
+# Character display area
+character_display = tk.Frame(character_viewport, bg="#000000", relief=tk.SUNKEN, bd=1)
+character_display.pack(fill=tk.BOTH, expand=True)
+
+# Placeholder for character - we'll embed VTube Studio window here
+character_placeholder = tk.Label(character_display, 
+                                text="� Live2D Character Display\n\n" +
+                                     "💫 Your anime assistant will appear here!\n" +
+                                     "🎭 Open VTube Studio and load your character\n" +
+                                     "🔗 Character will animate when speaking\n\n" +
+                                     "Voice-to-Voice Interaction Ready! 🎤✨",
+                                font=("Arial", 12), fg="#888888", bg="#000000",
+                                justify=tk.CENTER)
+character_placeholder.pack(expand=True)
+
+# Character controls
+control_frame = tk.Frame(character_viewport, bg="#1a1a1a")
+control_frame.pack(fill=tk.X, pady=(5,0))
+
+# VTube Studio connection button
+vtube_btn = tk.Button(control_frame, text="🔗 Open VTube Studio Guide", 
+                     command=lambda: webbrowser.open("https://store.steampowered.com/app/1325860/VTube_Studio/"),
+                     bg="#4a90e2", fg="white", font=("Arial", 9))
+vtube_btn.pack(side=tk.LEFT, padx=5)
+
+# Character emotion controls
+emotion_label = tk.Label(control_frame, text="😊 Emotions:", 
+                        font=("Arial", 9), fg="#ffffff", bg="#1a1a1a")
+emotion_label.pack(side=tk.LEFT, padx=(20,5))
+
+def set_character_emotion(emotion):
+    """Set character emotion directly"""
+    try:
+        if voice_assistant and voice_assistant.live2d and voice_assistant.live2d.connector:
+            voice_assistant.live2d.connector.show_emotion(emotion, intensity=0.8)
+            update_status(f"😊 Emotion set to: {emotion}")
+        else:
+            update_status("⚠️ Live2D not connected")
+    except Exception as e:
+        update_status(f"❌ Emotion error: {e}")
+
+def update_connection_status():
+    """Update Live2D connection status display"""
+    try:
+        if voice_assistant and voice_assistant.live2d and voice_assistant.live2d.connector:
+            if voice_assistant.live2d.connector.connected:
+                status_text = "✅ Live2D Connected - Character Ready!"
+                character_placeholder.config(text="🎭 Live2D Character Active!\n\n" +
+                                           "Your anime assistant is connected\n" +
+                                           "and ready to respond with animations!\n\n" +
+                                           "🎤 Speak or type to interact! ✨")
+            else:
+                status_text = "❌ Live2D Disconnected - Connect VTube Studio"
+                character_placeholder.config(text="🌟 Live2D Character Display\n\n" +
+                                           "💫 Your anime assistant will appear here!\n" +
+                                           "🎭 Open VTube Studio and load your character\n" +
+                                           "🔗 Character will animate when speaking\n\n" +
+                                           "Voice-to-Voice Interaction Ready! 🎤✨")
+        else:
+            status_text = "⚠️ Live2D Not Available"
+            character_placeholder.config(text="🌟 Live2D Character Display\n\n" +
+                                       "💫 Your anime assistant will appear here!\n" +
+                                       "🎭 Open VTube Studio and load your character\n" +
+                                       "🔗 Character will animate when speaking\n\n" +
+                                       "Voice-to-Voice Interaction Ready! 🎤✨")
+            
+        instructions_label.config(text=status_text)
+    except Exception as e:
+        instructions_label.config(text=f"❌ Status Error: {e}")
+    
+    # Schedule next update
+    root.after(3000, update_connection_status)  # Update every 3 seconds
+
+emotions = [("😊", "happy"), ("😢", "sad"), ("😮", "surprised"), ("🤔", "thinking"), ("😐", "neutral")]
+for emoji, emotion in emotions:
+    btn = tk.Button(control_frame, text=emoji, 
+                   command=lambda e=emotion: set_character_emotion(e),
+                   bg="#333333", fg="white", font=("Arial", 12), width=3)
+    btn.pack(side=tk.LEFT, padx=2)
 
 # Input frame
 input_frame = tk.Frame(root, bg="#f0f8ff")
@@ -236,11 +314,17 @@ status_frame.pack_propagate(False)
 
 # Check AI and Live2D status
 ai_status = "✅ AI Connected" if ai_client else "❌ AI Not Connected"
-live2d_status = "✅ Live2D Ready" if voice_assistant.live2d.ensure_connected() else "⚠️ Live2D Offline"
+try:
+    live2d_status = "✅ Live2D Ready" if (voice_assistant.live2d and voice_assistant.live2d.connector and voice_assistant.live2d.connector.connected) else "⚠️ Live2D Offline"
+except:
+    live2d_status = "⚠️ Live2D Offline"
 
 status_label = tk.Label(status_frame, text=f"{ai_status} | {live2d_status}", 
                        font=("Arial", 9), bg="#e8f4fd", fg="#333")
 status_label.pack(expand=True)
+
+# Start connection status monitoring
+update_connection_status()
 
 # Bind Enter key to send message
 root.bind("<Return>", lambda event: send_message())
