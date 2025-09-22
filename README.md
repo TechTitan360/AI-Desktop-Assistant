@@ -1,6 +1,6 @@
 # 🤖 AI Desktop Assistant
 
-A modern anime-themed desktop AI assistant powered by NVIDIA's LLaMA models, featuring voice interaction, Live2D character integration, and system command execution capabilities.
+A modern anime-themed desktop AI assistant powered by NVIDIA's LLaMA models, featuring voice interaction, Live2D character integration, and an elegant PySide6 interface with modern visual effects.
 
 ## ✨ Features
 
@@ -9,7 +9,8 @@ A modern anime-themed desktop AI assistant powered by NVIDIA's LLaMA models, fea
 - **🔊 Text-to-Speech**: Natural voice synthesis with anime-style expressions
 - **🎭 Live2D Integration**: Compatible with VTube Studio for animated character responses
 - **💻 System Commands**: Voice-controlled app launching and system interaction
-- **🎨 Anime UI**: Clean, modern interface with anime assistant personality
+- **🎨 Modern PySide6 UI**: Professional interface with gradients, shadows, and smooth animations
+- **✨ Visual Effects**: Chat bubbles, animated status indicators, and modern styling
 - **🌐 Cross-Platform**: Works on Windows, macOS, and Linux
 
 ## 🛠️ Installation
@@ -33,6 +34,8 @@ A modern anime-themed desktop AI assistant powered by NVIDIA's LLaMA models, fea
    ```bash
    pip install -r requirements.txt
    ```
+   
+   **Note**: This application requires PySide6 for the modern UI. It will be installed automatically with the requirements.
 
 3. **Configure environment variables**
    ```bash
@@ -61,17 +64,20 @@ A modern anime-themed desktop AI assistant powered by NVIDIA's LLaMA models, fea
 
 ## 🚀 Usage
 
-### Basic Chat Interface
+### Modern PySide6 Interface
 
 Run the main application:
 ```bash
 python main.py
 ```
 
-The GUI will open with a chat interface where you can:
-- Type messages to interact with the AI
-- Press Enter or click "Send" to submit messages
-- View conversation history in the scrollable chat box
+The elegant PySide6 GUI will open featuring:
+- Modern chat interface with bubble messages and shadows
+- Gradient backgrounds and smooth animations
+- Animated status indicators and visual feedback
+- Professional typography and color-coded messages
+- Voice input button with visual state changes
+- Real-time Live2D character integration area
 
 ### Voice Interaction
 
